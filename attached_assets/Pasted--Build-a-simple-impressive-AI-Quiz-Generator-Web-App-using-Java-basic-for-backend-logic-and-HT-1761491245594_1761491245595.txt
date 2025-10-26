@@ -1,0 +1,69 @@
+🧠 Build a simple & impressive AI Quiz Generator Web App using Java (basic) for backend logic and HTML, CSS, JS  for frontend.
+The app should have a clean, modern, and minimal UI inspired by Quizizz/Kahoot but simple enough for beginners to understand.
+
+🎯 Core Features:
+
+AI Quiz Generation
+
+User types a topic or prompt (e.g., “Basics of Machine Learning”, “Java loops”).
+
+The app uses gemini API  to automatically generate a short quiz (5–10 multiple-choice questions).
+
+Questions and options are shown in a visually engaging way (cards or step-by-step view).
+
+Interactive Quiz Experience
+
+One question appears at a time with timer animation or progress bar.
+
+User selects answers and navigates with “Next” and “Previous” buttons.
+
+Show subtle animations and colorful transitions for engagement.
+
+AI Feedback & Explanations
+
+After submission, show correct answers.
+
+For each wrong answer, use AI to give a short educational explanation (“Why this is wrong” or “What the correct concept is”).
+
+Example: “Loops in Java repeat code until a condition is met. You selected X, but the correct answer is Y because…”
+Basic Performance Analytics
+
+Show a results page with:
+
+Score (e.g., 7/10)
+
+Time taken per question
+
+Percentage of correct answers
+
+Encouraging message from AI (“Great job! You’re strong in arrays but need to review sorting algorithms.”)
+
+Minimal Data Storage
+
+Store quiz data and results locally
+
+Keep structure simple — collections for quizzes and results.
+
+💅 UI & Design Guidelines:
+
+Minimalist, modern, and colorful interface (soft blues/purples, rounded buttons).
+
+Use cards, icons, and light animations ( CSS transitions).
+
+Use responsive layout for both desktop and mobile.
+
+Avoid clutter — show one major element per screen.
+
+💡 Optional Enhancements:
+
+Dark/light mode toggle.
+
+
+🔧 Tech Summary:
+
+Frontend: HTML/CSS/JS
+Backend: Simple Java logic with basic endpoints (no Spring Boot).
+
+Database: local JSON file.
+
+AI Integration: gemini API or similar for question generation and feedback.
