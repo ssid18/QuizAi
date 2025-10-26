@@ -1,11 +1,5 @@
 package com.quizapp;
 
-import com.google.api.gax.core.FixedCredentialsProvider;
-import com.google.auth.oauth2.ApiKeyCredentials;
-import com.google.cloud.vertexai.VertexAI;
-import com.google.cloud.vertexai.api.GenerateContentResponse;
-import com.google.cloud.vertexai.generativeai.*;
-
 import java.util.*;
 import java.io.IOException;
 
