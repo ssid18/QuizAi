@@ -10,9 +10,14 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class QuizServer {
-    private static final int PORT = 5000;
+    private static final int PORT = getPort();
     private static GeminiService geminiService;
     private static StorageService storageService;
+
+    private static int getPort() {
+        String portEnv = System.getenv("PORT");
+        return portEnv != null ? Integer.parseInt(portEnv) : 5000;
+    }
 
     public static void main(String[] args) throws IOException {
         geminiService = new GeminiService();
@@ -102,6 +107,17 @@ public class QuizServer {
                     timeTaken.add(n.intValue());
                 }
                 
+                // Validate answer indices: must be -1 (skipped) or valid option index (0 to options.length-1)
+                for (int i = 0; i < answers.size() && i < questions.size(); i++) {
+                    int answer = answers.get(i);
+                    int optionCount = questions.get(i).getOptions().size();
+                    if (answer < -1 || answer >= optionCount) {
+                        sendResponse(exchange, 400, 
+                            "{\"error\":\"Invalid answer index at question " + i + ". Must be -1 (skipped) or 0-" + (optionCount-1) + "\"}");
+                        return;
+                    }
+                }
+                
                 List<QuestionResult> results = geminiService.evaluateQuiz(topic, questions, answers, timeTaken);
                 String aiEncouragement = geminiService.generateEncouragement(topic, results);
                 
@@ -130,7 +146,7 @@ public class QuizServer {
                 path = "/index.html";
             }
             
-            File file = new File("public" + path);
+            File file = new File("../public" + path);
             if (!file.exists() || file.isDirectory()) {
                 sendResponse(exchange, 404, "Not Found");
                 return;

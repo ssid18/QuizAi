@@ -56,7 +56,7 @@ async function generateQuiz(topic) {
         
         const data = await response.json();
         questions = data.questions;
-        userAnswers = new Array(questions.length).fill(null);
+        userAnswers = new Array(questions.length).fill(-1); // -1 means skipped
         questionTimes = new Array(questions.length).fill(0);
         currentQuestionIndex = 0;
         
@@ -117,7 +117,7 @@ function renderQuestion() {
     const nextBtn = document.getElementById('nextBtn');
     
     prevBtn.disabled = currentQuestionIndex === 0;
-    nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+    nextBtn.disabled = userAnswers[currentQuestionIndex] === -1; // Can't proceed if skipped
     
     // Change to Submit button on last question
     if (currentQuestionIndex === questions.length - 1) {
@@ -149,7 +149,7 @@ document.getElementById('prevBtn').addEventListener('click', () => {
 });
 
 document.getElementById('nextBtn').addEventListener('click', () => {
-    if (userAnswers[currentQuestionIndex] === null) return;
+    if (userAnswers[currentQuestionIndex] === -1) return; // Must answer before proceeding
     
     recordQuestionTime();
     

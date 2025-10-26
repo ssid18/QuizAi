@@ -5,7 +5,7 @@ import java.io.IOException;
 
 public class GeminiService {
     private static final String API_KEY = System.getenv("GEMINI_API_KEY");
-    private static final String MODEL_NAME = "gemini-2.0-flash-exp";
+    private static final String MODEL_NAME = "gemini-2.5-flash"; // Latest Gemini model as of 2024
     
     public List<Question> generateQuiz(String topic, int questionCount) throws Exception {
         String prompt = String.format(
@@ -16,13 +16,25 @@ public class GeminiService {
             "- Only one option should be correct\n" +
             "- Options should be plausible to test real understanding\n" +
             "- Vary difficulty from basic to intermediate\n\n" +
-            "Return ONLY a JSON array with this exact structure:\n" +
+            "Return ONLY a valid JSON array, no markdown formatting, no explanatory text. Just the raw JSON:\n" +
             "[{\"question\":\"the question text\",\"options\":[\"option A\",\"option B\",\"option C\",\"option D\"],\"correctAnswer\":0}]\n\n" +
             "The correctAnswer is the index (0-3) of the correct option.",
             questionCount, topic
         );
 
         String response = callGeminiAPI(prompt);
+        
+        // Clean response: remove markdown code blocks if present
+        response = response.trim();
+        if (response.startsWith("```json")) {
+            response = response.substring(7);
+        } else if (response.startsWith("```")) {
+            response = response.substring(3);
+        }
+        if (response.endsWith("```")) {
+            response = response.substring(0, response.length() - 3);
+        }
+        response = response.trim();
         
         // Parse JSON response
         List<Map<String, Object>> questionsData = JsonUtil.fromJson(response, List.class);
@@ -51,7 +63,9 @@ public class GeminiService {
             boolean isCorrect = userAnswer == q.getCorrectAnswer();
             String explanation = "";
             
-            if (!isCorrect && userAnswer != -1) {
+            // Only generate explanation if user answered incorrectly (not skipped)
+            // -1 means skipped, 0-3 are valid answer indices
+            if (!isCorrect && userAnswer >= 0 && userAnswer < q.getOptions().size()) {
                 explanation = generateExplanation(
                     q.getQuestion(),
                     q.getOptions().get(userAnswer),
@@ -112,13 +126,20 @@ public class GeminiService {
             promptBuilder.append("\nQuestions they missed:\n");
             for (int i = 0; i < Math.min(3, incorrect.size()); i++) {
                 QuestionResult r = incorrect.get(i);
-                promptBuilder.append(String.format(
-                    "%d. %s\n   Their answer: %s\n   Correct: %s\n",
-                    i + 1,
-                    r.getQuestion().getQuestion(),
-                    r.getQuestion().getOptions().get(r.getUserAnswer()),
-                    r.getQuestion().getOptions().get(r.getQuestion().getCorrectAnswer())
-                ));
+                // Validate indices before accessing options
+                int userIdx = r.getUserAnswer();
+                int correctIdx = r.getQuestion().getCorrectAnswer();
+                List<String> options = r.getQuestion().getOptions();
+                
+                if (userIdx >= 0 && userIdx < options.size() && correctIdx >= 0 && correctIdx < options.size()) {
+                    promptBuilder.append(String.format(
+                        "%d. %s\n   Their answer: %s\n   Correct: %s\n",
+                        i + 1,
+                        r.getQuestion().getQuestion(),
+                        options.get(userIdx),
+                        options.get(correctIdx)
+                    ));
+                }
             }
         }
 
@@ -134,8 +155,8 @@ public class GeminiService {
     }
 
     private String callGeminiAPI(String prompt) throws Exception {
-        // Simple HTTP call to Gemini API using the REST endpoint
-        String url = "https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash-exp:generateContent?key=" + API_KEY;
+        // Simple HTTP call to Gemini API using the REST endpoint (using v1beta as v1 doesn't support all models)
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL_NAME + ":generateContent?key=" + API_KEY;
         
         Map<String, Object> requestBody = new HashMap<>();
         List<Map<String, Object>> contents = new ArrayList<>();
