@@ -1,18 +1,41 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const generateQuizSchema = z.object({
+  topic: z.string().min(3, "Topic must be at least 3 characters"),
+  questionCount: z.number().min(3).max(10).default(5),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const submitQuizSchema = z.object({
+  topic: z.string(),
+  questions: z.array(z.object({
+    id: z.string(),
+    question: z.string(),
+    options: z.array(z.string()),
+    correctAnswer: z.number(),
+  })),
+  answers: z.array(z.number()),
+  timeTaken: z.array(z.number()),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type GenerateQuizRequest = z.infer<typeof generateQuizSchema>;
+export type SubmitQuizRequest = z.infer<typeof submitQuizSchema>;
+
+export interface Question {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+}
+
+export interface QuestionResult {
+  question: Question;
+  userAnswer: number;
+  isCorrect: boolean;
+  explanation: string;
+  timeSpent: number;
+}
+
+export interface QuizResultsResponse {
+  results: QuestionResult[];
+  aiEncouragement: string;
+}
